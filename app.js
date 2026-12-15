@@ -8,6 +8,7 @@ const TOKEN_KEY = 'jantem_token';
 const STEPS = [
   ['download', 'تنزيل الفيديو', 'Download'],
   ['audio', 'تنقية الصوت', 'Audio'],
+  ['background', 'تغيير الخلفية', 'Background'],
   ['transcript', 'فهم الكلام', 'Transcribe'],
   ['cuts', 'القص', 'Cut'],
   ['render', 'المونتاج والترجمة', 'Render'],
@@ -17,7 +18,7 @@ const STEPS = [
 
 const $ = (id) => document.getElementById(id);
 const state = {
-  palette: 'brand', audio: 'normal', len: 90, asr: 'small',
+  palette: 'brand', audio: 'normal', len: 90, asr: 'small', bg: '',
   busy: false, token: null, job: null,
 };
 let tokenClient = null;
@@ -94,6 +95,7 @@ function options() {
     motion: $('o-motion') ? $('o-motion').checked : true,
     audio_strength: state.audio,
     asr: state.asr,
+    bg: state.bg,
     max_seconds: state.len,
     thumb_text: $('o-thumb').value.trim(),
   };
@@ -353,6 +355,7 @@ function wire() {
   seg('palette-chips', 'palette', 'palette');
   seg('style-chips', 'style', 'style');
   seg('audio-chips', 'audio', 'audio');
+  seg('bg-chips', 'bg', 'bg');
   seg('asr-chips', 'asr', 'asr');
   seg('len-chips', 'len', 'len', (v) => Number(v));
   const lenLabel = () => {
