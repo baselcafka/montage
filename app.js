@@ -17,7 +17,7 @@ const STEPS = [
 
 const $ = (id) => document.getElementById(id);
 const state = {
-  palette: 'brand', audio: 'normal', len: 90,
+  palette: 'brand', audio: 'normal', len: 90, asr: 'small',
   busy: false, token: null, job: null,
 };
 let tokenClient = null;
@@ -93,6 +93,7 @@ function options() {
     palette: state.palette,
     motion: $('o-motion') ? $('o-motion').checked : true,
     audio_strength: state.audio,
+    asr: state.asr,
     max_seconds: state.len,
     thumb_text: $('o-thumb').value.trim(),
   };
@@ -352,6 +353,7 @@ function wire() {
   seg('palette-chips', 'palette', 'palette');
   seg('style-chips', 'style', 'style');
   seg('audio-chips', 'audio', 'audio');
+  seg('asr-chips', 'asr', 'asr');
   seg('len-chips', 'len', 'len', (v) => Number(v));
   const lenLabel = () => {
     const el = document.getElementById('len-val');
