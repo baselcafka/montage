@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
 <div class="glow" aria-hidden="true"></div>
@@ -97,10 +97,6 @@
         <div class="field">
           
         </div>
-        <label class="row-line">
-          <span class="lbl"><b>تأطير ذكي</b><small>الكاميرا تلحق بالوش · Smart frame</small></span>
-          <span class="switch"><input type="checkbox" id="o-reframe" checked><i></i></span>
-        </label>
       </div>
 
       <div class="group">
@@ -124,6 +120,14 @@
           <div class="seg" id="asr-chips">
             <button data-asr="small" class="on">أسرع<small>Fast</small></button>
             <button data-asr="medium">أدق<small>Sharp</small></button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="fl">عدد المقاطع <small>Shorts</small></span>
+          <div class="seg" id="parts-chips">
+            <button data-parts="1" class="on">مقطع واحد<small>One</small></button>
+            <button data-parts="2">مقطعين<small>Two</small></button>
+            <button data-parts="3">تلاتة<small>Three</small></button>
           </div>
         </div>
         <div class="field">
@@ -179,6 +183,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app.js?v=26" defer></script>
+<script src="app.js?v=28" defer></script>
 </body>
 </html>
