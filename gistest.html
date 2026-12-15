@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>gis test</title>
+<body style="font:16px sans-serif;padding:20px;background:#111;color:#eee">
+<div id=out>idle</div>
+<button id=go style="padding:16px;font-size:16px">start</button>
+<script src="https://accounts.google.com/gsi/client"></script>
+<script>
+const out=document.getElementById('out');
+let c;
+try{
+ c=google.accounts.oauth2.initTokenClient({client_id:'928720161032-suebu2r353m8ickd35l5pgokij4icoue.apps.googleusercontent.com',
+   scope:'https://www.googleapis.com/auth/drive.file',
+   ux_mode:'popup',
+   callback:(r)=>{out.textContent='CALLBACK '+JSON.stringify(r).slice(0,200);},
+   error_callback:(e)=>{out.textContent='ERROR '+JSON.stringify(e).slice(0,200);}});
+ out.textContent='init ok';
+}catch(e){out.textContent='INIT FAIL '+e.message;}
+document.getElementById('go').onclick=()=>{out.textContent='requesting';c.requestAccessToken();};
+</script>
