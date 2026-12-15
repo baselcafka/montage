@@ -331,14 +331,24 @@ async function onPick(ev) {
 function seg(id, attr, key, cast) {
   const box = $(id);
   if (!box) return;
+  const conv = cast || ((v) => v);
+  const chips = Array.from(box.querySelectorAll(`[data-${attr}]`));
+  let cur = chips.find((c) => String(conv(c.dataset[attr])) === String(state[key]));
+  if (!cur && chips.length) {
+    cur = chips[0];
+    state[key] = conv(chips[0].dataset[attr]);
+  }
+  chips.forEach((c) => c.classList.toggle('on', c === cur));
   box.addEventListener('click', (e) => {
     const b = e.target.closest(`[data-${attr}]`);
     if (!b) return;
-    state[key] = cast ? cast(b.dataset[attr]) : b.dataset[attr];
-    box.querySelectorAll(`[data-${attr}]`).forEach((x) => x.classList.toggle('on', x === b));
+    state[key] = conv(b.dataset[attr]);
+    chips.forEach((c) => c.classList.toggle('on', c === b));
+    if (key === 'len') {
+      const el = document.getElementById('len-val');
+      if (el) el.textContent = state.len + 's';
+    }
   });
-  const first = box.querySelector(`[data-${attr}]`);
-  if (first) first.classList.add('on');
 }
 
 function wire() {
@@ -363,8 +373,6 @@ function wire() {
     const el = document.getElementById('len-val');
     if (el) el.textContent = state.len + 's';
   };
-  state.len = 90;
-  document.getElementById('len-chips').addEventListener('click', lenLabel);
   lenLabel();
 }
 
