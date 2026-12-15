@@ -1,7 +1,3 @@
-// جانتم · Jantem — phone-first auto editor.
-// Auth: OAuth implicit redirect (no popups). Upload: Drive resumable upload.
-const CLIENT_ID = '928720161032-suebu2r353m8ickd35l5pgokij4icoue.apps.googleusercontent.com';
-const REDIRECT = 'https://baselcafka.github.io/montage/oauth.html';
 const SCOPE = 'https://www.googleapis.com/auth/drive';
 const INBOX = '1SibrTfuP4EFpgAWsQuH15kocxBBTGQLU';
 const OUTBOX = '1Uy7ZEjI6115Q_Vfh8DoRGal4mcdJ29Vn';
@@ -24,8 +20,10 @@ const state = {
   palette: 'brand', audio: 'normal', len: 90,
   busy: false, token: null, job: null,
 };
+let tokenClient = null;
+let pendingPick = false;
 
-/* ---------------- auth ---------------- */
+/* ---- auth: Google Identity Services token popup (no redirect URI) ---- */
 function loadToken() {
   try {
     const j = JSON.parse(sessionStorage.getItem(TOKEN_KEY) || 'null');
@@ -33,18 +31,44 @@ function loadToken() {
   } catch (e) { /* ignore */ }
   return null;
 }
+function saveToken(r) {
+  state.token = r.access_token;
+  try {
+    sessionStorage.setItem(TOKEN_KEY, JSON.stringify({
+      token: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000,
+    }));
+  } catch (e) { /* ignore */ }
+}
 function clearToken() {
   state.token = null;
   try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) { /* ignore */ }
   paintAuth();
 }
-function connectUrl() {
-  const p = new URLSearchParams({
-    client_id: CLIENT_ID, redirect_uri: REDIRECT, response_type: 'token',
-    scope: SCOPE, include_granted_scopes: 'true',
-    state: Math.random().toString(36).slice(2),
-  });
-  return 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
+function notice(msg) {
+  const h = $('auth-hint');
+  if (h) h.textContent = msg;
+}
+function connect() {
+  if (!tokenClient && window.google && google.accounts && google.accounts.oauth2) {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPE,
+      ux_mode: 'popup',
+      callback: (r) => {
+        if (!r || !r.access_token) { notice('الربط ما كملش · Sign-in did not finish'); return; }
+        saveToken(r);
+        paintAuth();
+        refresh();
+        if (pendingPick) { pendingPick = false; $('file').click(); }
+      },
+      error_callback: (e) => {
+        pendingPick = false;
+        notice('الربط ما كملش · Sign-in did not finish' + (e && e.type ? ' (' + e.type + ')' : ''));
+      },
+    });
+  }
+  if (!tokenClient) { notice('مكتبة جوجل ما نزلتش · Google sign-in did not load'); return; }
+  tokenClient.requestAccessToken();
 }
 function paintAuth() {
   const on = !!state.token;
@@ -315,7 +339,8 @@ function seg(id, attr, key, cast) {
 
 function wire() {
   $('add').addEventListener('click', () => {
-    if (!state.token) location.href = connectUrl();
+    if (!state.token) { pendingPick = true; connect(); return; }
+    $('file').click();
   });
   $('file').onchange = onPick;
   $('refresh').onclick = refresh;
