@@ -96,6 +96,7 @@ function options() {
     audio_strength: state.audio,
     asr: state.asr,
     bg: state.bg,
+    reframe: $('o-reframe').checked,
     max_seconds: state.len,
     thumb_text: $('o-thumb').value.trim(),
   };
