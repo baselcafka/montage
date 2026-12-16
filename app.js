@@ -104,6 +104,9 @@ function options() {
     flash: $('o-flash') ? $('o-flash').checked : false,
     popout: $('o-popout') ? $('o-popout').checked : false,
     ramp: $('o-ramp') ? $('o-ramp').checked : false,
+    broll: $('o-broll') ? $('o-broll').checked : false,
+    broll_q: $('o-broll-q') ? $('o-broll-q').value.trim() : '',
+    sfx: $('o-sfx') ? $('o-sfx').checked : false,
     speed: Number(state.speed) || 1,
     max_seconds: state.len,
     format: state.format,
@@ -155,7 +158,9 @@ function statChips(entry) {
   if (entry.captions) out.push(`<span class="stat">ترجمة <b>${entry.captions}</b></span>`);
   if (entry.elapsed) out.push(`<span class="stat"><b>${Math.round(entry.elapsed)}</b>ث معالجة</span>`);
   if (entry.frame) out.push(`<span class="stat"><b>${entry.frame.width}×${entry.frame.height}</b></span>`);
-  return out.length ? `<div class="stats">${out.join('')}</div>` : '';
+  const cred = entry.broll && entry.broll.credit
+    ? `<p class="hint">صورة القطع: ${entry.broll.credit}</p>` : '';
+  return (out.length ? `<div class="stats">${out.join('')}</div>` : '') + cred;
 }
 function resultHtml(entry) {
   const vs = (entry.files || []).filter((f) => f.kind === 'video');
@@ -472,7 +477,10 @@ function parseCommand(text) {
   if (/امم|filler|تمتمه/.test(t)) {
     if (setSwitch('o-fillers', true)) did.push('الكلام المحشو · fillers');
   }
-  if (/تنقيه|صوت|audio|clean/.test(t) && !/بدون صوت|no audio/.test(t)) {
+  if (/مؤثر|ووش|whoosh|sfx|sound effect/.test(t)) {
+    if (setSwitch('o-sfx', true)) did.push('مؤثر على القطع · sound on cuts');
+  }
+  if (/تنقيه|صوت|audio|clean/.test(t) && !/بدون صوت|no audio/.test(t) && !/مؤثر|ووش|whoosh|sfx/.test(t)) {
     if (clickSeg('audio-chips', 'audio', 'strong')) did.push('تنقية الصوت · clean audio');
   }
   if (/اسرع|faster|سرعه|speed|سريع/.test(t) && !/متدرج|رامب|ramp/.test(t)) {
@@ -497,6 +505,15 @@ function parseCommand(text) {
   }
   if (/سكات|صمت|silence|قص ذكي|smart cut/.test(t)) {
     if (setSwitch('o-cut', true)) did.push('قص السكوت · smart cut');
+  }
+  const bM = t.match(/(?:برول|b-?roll|كليب|cutaway)(?:\s*[:：]\s*|\s+)(.+)?/);
+  if (bM) {
+    if (setSwitch('o-broll', true)) did.push('صورة عند القطع · b-roll');
+    const q = (bM[1] || '').trim();
+    if (q) {
+      const el = $('o-broll-q');
+      if (el) { el.value = q.slice(0, 60); did.push('الصورة: ' + el.value); }
+    }
   }
   return did;
 }
@@ -566,6 +583,13 @@ function wireCommand() {
 }
 
 function wire() {
+  const bq = $('o-broll-q');
+  if (bq) {
+    // typing a subject is the intent: turn the cutaway on for them
+    bq.addEventListener('input', () => {
+      if (bq.value.trim()) setSwitch('o-broll', true);
+    });
+  }
   $('add').addEventListener('click', () => {
     if (!state.token) { pendingPick = true; connect(); return; }
     $('file').click();
