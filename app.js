@@ -103,6 +103,7 @@ function options() {
     translate: $('o-translate').checked,
     flash: $('o-flash') ? $('o-flash').checked : false,
     popout: $('o-popout') ? $('o-popout').checked : false,
+    ramp: $('o-ramp') ? $('o-ramp').checked : false,
     speed: Number(state.speed) || 1,
     max_seconds: state.len,
     thumb_text: $('o-thumb').value.trim(),
@@ -458,6 +459,9 @@ function parseCommand(text) {
   } else if (/بلور|blur|خلفيه/.test(t)) {
     if (clickSeg('bg-chips', 'bg', 'blur')) did.push('خلفية مموّهة · blur bg');
   }
+  if (/متدرج|رامب|ramp/.test(t)) {
+    if (setSwitch('o-ramp', true)) did.push('تسريع متدرج · speed ramp');
+  }
   if (/بوب|pop ?out|popout|كارت|card/.test(t)) {
     if (setSwitch('o-popout', true)) did.push('بوب أوت · pop out');
   }
@@ -470,7 +474,7 @@ function parseCommand(text) {
   if (/تنقيه|صوت|audio|clean/.test(t) && !/بدون صوت|no audio/.test(t)) {
     if (clickSeg('audio-chips', 'audio', 'strong')) did.push('تنقية الصوت · clean audio');
   }
-  if (/اسرع|faster|سرعه|speed|سريع/.test(t)) {
+  if (/اسرع|faster|سرعه|speed|سريع/.test(t) && !/متدرج|رامب|ramp/.test(t)) {
     const m = t.match(/(1\.25|1\.5)/);
     const sp = m ? m[1] : '1.5';
     if (clickSeg('speed-chips', 'speed', sp)) did.push('سرعة ' + sp + '× · speed');
