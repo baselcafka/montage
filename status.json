@@ -1,12 +1,1 @@
-{
- "state": "done",
- "stage": "done",
- "source": "inbox",
- "started": 1797469094,
- "updated": 1797469562,
- "finished": 1797469562,
- "warning": "long_video",
- "cuts": 3,
- "captions": 2710,
- "elapsed": 468
-}
+{"state": "idle"}
