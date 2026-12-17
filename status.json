@@ -1,1 +1,7 @@
-{"state":"idle"}
+{
+ "state": "processing",
+ "stage": "download",
+ "source": "inbox",
+ "started": 1797468038,
+ "updated": 1797468038
+}
